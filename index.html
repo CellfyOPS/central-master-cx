@@ -221,6 +221,19 @@ table.lista td > b:first-child{white-space:nowrap}
 .legenda{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-top:10px}
 .legenda span{display:inline-flex;align-items:center;gap:6px}
 .legenda i{display:inline-block;width:12px;height:12px;border-radius:2px}
+/* CSAT no Painel */
+.csat-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.4fr);gap:22px;align-items:start}
+@media (max-width:1100px){.csat-grid{grid-template-columns:1fr}}
+.csat-big{font-family:var(--display);font-size:44px;line-height:1;font-weight:700}
+.notas{display:flex;flex-direction:column;gap:4px;margin-top:12px}
+.notas .n{display:grid;grid-template-columns:22px 1fr 34px;gap:8px;align-items:center;font-size:13px}
+.notas .b{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.notas .b i{display:block;height:100%;border-radius:5px}
+.csat-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.baixa{padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.baixa:last-child{border-bottom:0}
+.baixa .nt{display:inline-block;min-width:22px;text-align:center;font-weight:700;border-radius:5px;padding:0 5px;margin-right:6px;background:var(--crit-soft);color:var(--crit)}
+.baixa q{display:block;color:var(--muted);margin-top:3px;quotes:none}
 /* Clicáveis */
 .score .sc{all:unset;cursor:pointer;border-radius:8px;padding:4px 8px;margin:-4px -8px}
 .score .sc:hover{background:var(--surface-2)}
@@ -577,6 +590,7 @@ function renderPainel(){
   h += '</div>';
   if (!algum) h += '<div class="empty">Nenhum indicador ' + (fx ? ROT[fx].toLowerCase() : 'com meta') + ' agora.</div>';
 
+  h += csatHtml(d.csat);
   const E = d.equipe;
   h += '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr));margin-top:16px">';
   h += '<section class="panel"><h2>Equipe no mês</h2>' + rankHtml(E) + '</section>';
@@ -587,6 +601,7 @@ function renderPainel(){
     : '<div class="empty">Nada registrado ainda.</div>') + '</section></div>';
   $('#main').innerHTML = h;
   const iniMes = S.boot.hoje.slice(0, 8) + '01';
+  ligarCSAT(viewPainel);
   $$('[data-fx]').forEach(b => b.addEventListener('click', () => { S.dashFiltro = S.dashFiltro === b.dataset.fx ? '' : b.dataset.fx; renderPainel(); }));
   if ($('#fxLimpar')) $('#fxLimpar').addEventListener('click', () => { S.dashFiltro = ''; renderPainel(); });
   $$('[data-lancar]').forEach(b => b.addEventListener('click', () => go('lancar', { bloco: b.dataset.lancar, data: d.referencia })));
@@ -602,6 +617,72 @@ function renderPainel(){
   });
   $$('[data-kpi]').forEach(el => el.addEventListener('click', () => go('cancel', { de: iniMes, ate: S.boot.hoje, so: el.dataset.kpi })));
   $$('[data-sku]').forEach(el => el.addEventListener('click', () => go('cancel', { de: iniMes, ate: S.boot.hoje, sku: el.dataset.sku })));
+}
+
+
+/* ===== CSAT ===== */
+function csatHtml(C){
+  if (!C) return '';
+  const A = C.atual, P = C.anterior, pode = S.boot.usuario.perfil === 'completo';
+  const btn = pode ? '<button class="btn" id="csatImp">Importar CSAT</button>' : '';
+  let h = '<section class="panel" style="margin-top:16px"><div class="csat-head"><h2 style="margin:0">CSAT no mês</h2><span class="actions" style="gap:12px;align-items:center">' +
+    '<span class="small ' + (C.ultima && C.ultima < addDias(S.boot.hoje, -3) ? 'ruim' : 'muted') + '">' + (C.ultima ? 'última resposta importada: ' + dd(C.ultima) : 'nenhuma resposta importada') + '</span>' + btn + '</span></div>';
+  if (!A.respostas) return h + '<div class="empty">Nenhuma resposta de CSAT neste mês ainda.' + (pode ? ' Clique em Importar CSAT e cole a exportação.' : '') + '</div></section>';
+  const dif = P && P.pct !== null ? A.pct - P.pct : null;
+  const corPct = A.pct >= 90 ? 'var(--ok)' : A.pct >= 80 ? 'var(--warn)' : 'var(--crit)';
+  const max = Math.max.apply(null, A.porNota) || 1, corN = ['var(--crit)', 'var(--crit)', 'var(--warn)', 'var(--ok)', 'var(--ok)'];
+  h += '<div class="csat-grid"><div>' +
+    '<div class="csat-big" style="color:' + corPct + '">' + fmtN(A.pct, 1) + '%</div><div class="small muted">satisfeitos (nota ' + C.notaPositiva + ' ou mais)</div>' +
+    (dif !== null ? '<div class="small ' + (dif >= 0 ? 'bom' : 'ruim') + '" style="margin-top:4px">' + (dif >= 0 ? '+' : '−') + fmtN(Math.abs(dif), 1) + 'pp contra o mesmo período do mês anterior (' + fmtN(P.pct, 1) + '%)</div>' : '') +
+    '<p style="margin:12px 0 0"><b>' + A.respostas + '</b> respostas · média <b>' + fmtN(A.media, 2) + '</b></p>' +
+    '<div class="notas">' + [5, 4, 3, 2, 1].map(n => '<div class="n"><span>' + n + '★</span><span class="b"><i style="width:' + (A.porNota[n - 1] / max * 100) + '%;background:' + corN[n - 1] + '"></i></span><span class="small muted" style="text-align:right">' + A.porNota[n - 1] + '</span></div>').join('') + '</div></div>' +
+    '<div><h3 style="margin:0 0 6px">Por atendente</h3><div class="tbl-wrap"><table class="lista" style="min-width:0"><thead><tr><th>Atendente</th><th style="text-align:right">Resp.</th><th style="text-align:right">Satisf.</th></tr></thead><tbody>' +
+    C.porOperadora.map(o => { const v = o.pctAnterior !== null && o.pct !== null ? o.pct - o.pctAnterior : null;
+      return '<tr><td>' + esc(o.nome) + '</td><td style="text-align:right">' + o.respostas + '</td><td style="text-align:right"><b>' + fmtN(o.pct, 0) + '%</b>' +
+        (v !== null && Math.round(v) ? '<span class="when ' + (v > 0 ? 'bom' : 'ruim') + '">' + (v > 0 ? '+' : '−') + fmtN(Math.abs(v), 0) + 'pp</span>' : '') + '</td></tr>'; }).join('') +
+    '</tbody></table></div></div>' +
+    '<div><h3 style="margin:0 0 6px">Notas baixas (30 dias)</h3>' + (C.baixas.length ? C.baixas.map(b =>
+      '<div class="baixa"><span class="nt">' + b.nota + '</span><b>' + esc(b.cliente || 'cliente') + '</b> <span class="muted">· ' + esc(b.operadora || 'sem atendente') + ' · ' + dd(b.data) + (b.hora ? ' ' + esc(b.hora) : '') + '</span>' +
+      (b.comentario ? '<q>' + esc(b.comentario) + '</q>' : '') + '</div>').join('') : '<div class="empty">Nenhuma nota baixa nos últimos 30 dias.</div>') + '</div></div></section>';
+  return h;
+}
+function ligarCSAT(depois){ if ($('#csatImp')) $('#csatImp').addEventListener('click', () => importarCSAT(depois)); }
+
+/** Importação em dois passos: cola, confere a prévia e só então grava. */
+function importarCSAT(depois){
+  const d = $('#dlg'); d.className = 'wide';
+  d.innerHTML = '<div class="dlg-head"><h2 style="margin:0 0 6px">Importar CSAT</h2><button class="x" aria-label="Fechar">×</button></div>' +
+    '<p class="small muted" style="margin:0 0 10px">Na exportação, selecione tudo <b>com a linha de títulos</b>, copie (Ctrl+C) e cole aqui (Ctrl+V). O sistema acha as colunas de data, nota, cliente, atendente e comentário sozinho e ignora respostas já importadas.</p>' +
+    '<textarea id="ciTxt" style="min-height:180px;width:100%" placeholder="Data&#9;Nota&#9;Cliente&#9;Atendente&#9;Comentário"></textarea>' +
+    '<div id="ciPrev"></div><div class="actions" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="ciVer">Conferir</button><button class="btn primary" id="ciOk" disabled>Importar</button></div>';
+  $('.x', d).addEventListener('click', () => d.close());
+  if (!d.open) d.showModal();
+  const txt = $('#ciTxt', d); txt.focus();
+  let conferido = '';
+  const conferir = () => {
+    const t = txt.value; if (!t.trim()) return toast('Cole a exportação primeiro.', true);
+    $('#ciVer', d).disabled = true; $('#ciPrev', d).innerHTML = '<div class="loading">Conferindo</div>';
+    call('importCSAT', { texto: t, previa: true }).then(r => {
+      $('#ciVer', d).disabled = false; conferido = t;
+      $('#ciOk', d).disabled = !r.novas; $('#ciOk', d).textContent = r.novas ? 'Importar ' + r.novas + ' resposta(s)' : 'Nada novo para importar';
+      $('#ciPrev', d).innerHTML = '<div class="editando" style="margin-top:12px"><b>' + r.novas + ' nova(s)</b>' + (r.periodo ? ' de ' + dd(r.periodo.de) + ' a ' + dd(r.periodo.ate) : '') +
+        (r.repetidas ? ' · ' + r.repetidas + ' já importada(s), ignorada(s)' : '') + (r.erros.length ? ' · <span class="ruim">' + r.erros.length + ' linha(s) não lida(s)</span>' : '') + '</div>' +
+        (r.semAtendente.length ? '<div class="aviso" style="margin-top:8px">Atendente não encontrado na Equipe: ' + r.semAtendente.map(x => '<b>' + esc(x.login) + '</b> (' + x.respostas + ')').join(', ') +
+          '. As respostas entram, mas não contam para ninguém. Cadastre o login em Configurações → Equipe e acessos.</div>' : '') +
+        (r.exemplos.length ? '<div class="tbl-wrap" style="margin-top:8px"><table class="lista"><thead><tr><th>Data</th><th>Nota</th><th>Cliente</th><th>Atendente</th><th>Comentário</th></tr></thead><tbody>' +
+          r.exemplos.map(x => '<tr><td>' + dd(x.data) + ' ' + esc(x.hora) + '</td><td>' + x.nota + '</td><td>' + esc(x.cliente) + '</td><td>' + esc(x.operadora) + '</td><td class="trunc small">' + esc(x.comentario) + '</td></tr>').join('') +
+          '</tbody></table></div>' + (r.novas > r.exemplos.length ? '<p class="small muted">Mostrando as primeiras ' + r.exemplos.length + '.</p>' : '') : '') +
+        (r.erros.length ? '<p class="small ruim" style="margin:8px 0 0">Não lidas: ' + r.erros.slice(0, 5).map(e => 'linha ' + e.linha + ' (' + e.motivo + ')').join(', ') + (r.erros.length > 5 ? '…' : '') + '</p>' : '');
+    }).catch(e => { $('#ciVer', d).disabled = false; $('#ciPrev', d).innerHTML = ''; toast(e.message, true); });
+  };
+  $('#ciVer', d).addEventListener('click', conferir);
+  txt.addEventListener('paste', () => setTimeout(conferir, 50));
+  txt.addEventListener('input', () => { if (txt.value !== conferido) { $('#ciOk', d).disabled = true; $('#ciOk', d).textContent = 'Importar'; } });
+  $('#ciOk', d).addEventListener('click', () => {
+    $('#ciOk', d).disabled = true;
+    call('importCSAT', { texto: conferido }).then(r => { d.close(); toast(r.importadas + ' resposta(s) de CSAT importada(s).'); if (depois) depois(); })
+      .catch(e => { $('#ciOk', d).disabled = false; toast(e.message, true); });
+  });
 }
 
 /** Gráfico de um indicador em janela (clique no Painel). */
@@ -940,9 +1021,8 @@ function viewEquipe(){
     '<label class="f">Data<input type="date" id="cData" max="' + b.hoje + '" value="' + b.hoje + '"></label>' +
     '<label class="f">Operadora<select id="cOp">' + ops.map(o => '<option>' + esc(o.nome) + '</option>').join('') + '</select></label></div>' +
     '<div id="cForm"></div><div class="actions" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" id="cSalvar">Salvar atendimentos</button></div></section>' +
-    '<section class="panel"><h2>Importar CSAT</h2><p class="small muted" style="margin-top:0">Cole as linhas da exportação: data/hora, nota, cliente, operador e comentário, separados por tabulação. Respostas repetidas são ignoradas.</p>' +
-    '<textarea id="csatTxt" style="min-height:150px" placeholder="06/08/2026 11:10&#9;4&#9;Luciano Santos&#9;larissanascimento&#9;—"></textarea>' +
-    '<div class="actions" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" id="csatBtn">Importar respostas</button></div></section></div>' +
+    '<section class="panel"><h2>CSAT</h2><p class="small muted" style="margin-top:0">Cole a exportação com a linha de títulos. O sistema confere antes de gravar e ignora respostas repetidas. O resumo aparece no Painel.</p>' +
+    '<div class="actions"><button class="btn primary" id="csatImp">Importar CSAT</button></div></section></div>' +
     '<section class="panel" style="margin-top:16px"><h2>Ranking do mês até hoje</h2><div id="cRank"><div class="loading">Calculando</div></div></section>';
 
   const loadCS = () => call('getCS', { data: $('#cData').value }).then(r => {
@@ -958,13 +1038,7 @@ function viewEquipe(){
     call('saveCS', { data: $('#cData').value, operadora: $('#cOp').value, valores }).then(() => { toast('Atendimentos salvos.'); btn.disabled = false; loadRank(); })
       .catch(e => { toast(e.message, true); btn.disabled = false; });
   });
-  $('#csatBtn').addEventListener('click', () => {
-    const btn = $('#csatBtn'); btn.disabled = true;
-    call('importCSAT', { texto: $('#csatTxt').value }).then(r => {
-      toast(r.importadas + ' respostas importadas' + (r.ignoradas.length ? '; ' + r.ignoradas.length + ' linhas não reconhecidas (' + r.ignoradas.slice(0, 6).join(', ') + ')' : '') + '.');
-      $('#csatTxt').value = ''; btn.disabled = false; loadRank();
-    }).catch(e => { toast(e.message, true); btn.disabled = false; });
-  });
+  ligarCSAT(() => loadRank());
   const loadRank = () => call('dashboard').then(d => { S.dash = d; $('#cRank').innerHTML = rankHtml(d.equipe); });
   loadRank();
 }
