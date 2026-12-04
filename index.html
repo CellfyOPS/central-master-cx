@@ -226,7 +226,7 @@ table.lista td > b:first-child{white-space:nowrap}
 @media (max-width:1100px){.csat-grid{grid-template-columns:1fr}}
 .csat-big{font-family:var(--display);font-size:44px;line-height:1;font-weight:700}
 .notas{display:flex;flex-direction:column;gap:4px;margin-top:12px}
-.notas .n{display:grid;grid-template-columns:22px 1fr 34px;gap:8px;align-items:center;font-size:13px}
+.notas .n{display:grid;grid-template-columns:52px 1fr 34px;gap:8px;align-items:center;font-size:13px}
 .notas .b{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
 .notas .b i{display:block;height:100%;border-radius:5px}
 .csat-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -538,8 +538,18 @@ $$('.nav').forEach(b => b.addEventListener('click', () => go(b.dataset.view)));
 /* ===== Painel ===== */
 function viewPainel(){
   const m = $('#main');
-  m.innerHTML = '<div class="loading">Lendo os últimos lançamentos</div>';
-  call('dashboard').then(r => { S.dash = r; renderPainel(); }).catch(e => { m.innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+  // 1) Dados que vieram junto com a entrada: abre na hora
+  if (S.painelPronto) { S.dash = S.painelPronto; S.painelPronto = null; lsSet('painel_cache', JSON.stringify(S.dash)); return renderPainel(); }
+  // 2) Mostra a última versão guardada enquanto busca a atual
+  let antigo = null;
+  try { antigo = JSON.parse(lsGet('painel_cache') || 'null'); } catch (e) {}
+  if (antigo && antigo.indicadores) { S.dash = antigo; renderPainel(); $('#main').insertAdjacentHTML('afterbegin', '<p class="small muted" id="atualizando" style="margin:0 0 8px">Atualizando…</p>'); }
+  else m.innerHTML = '<div class="loading">Lendo os últimos lançamentos</div>';
+  call('dashboard').then(r => {
+    lsSet('painel_cache', JSON.stringify(r));
+    if (S.view !== 'painel' && S.view !== undefined) return;
+    S.dash = r; renderPainel();
+  }).catch(e => { if ($('#atualizando')) $('#atualizando').textContent = 'Não foi possível atualizar: ' + e.message; else m.innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
 }
 function renderPainel(){
   const d = S.dash, cont = { ok:0, atencao:0, critico:0 };
@@ -623,30 +633,58 @@ function renderPainel(){
 /* ===== CSAT ===== */
 function csatHtml(C){
   if (!C) return '';
-  const A = C.atual, P = C.anterior, pode = S.boot.usuario.perfil === 'completo';
-  const btn = pode ? '<button class="btn" id="csatImp">Importar CSAT</button>' : '';
-  let h = '<section class="panel" style="margin-top:16px"><div class="csat-head"><h2 style="margin:0">CSAT no mês</h2><span class="actions" style="gap:12px;align-items:center">' +
-    '<span class="small ' + (C.ultima && C.ultima < addDias(S.boot.hoje, -3) ? 'ruim' : 'muted') + '">' + (C.ultima ? 'última resposta importada: ' + dd(C.ultima) : 'nenhuma resposta importada') + '</span>' + btn + '</span></div>';
-  if (!A.respostas) return h + '<div class="empty">Nenhuma resposta de CSAT neste mês ainda.' + (pode ? ' Clique em Importar CSAT e cole a exportação.' : '') + '</div></section>';
-  const dif = P && P.pct !== null ? A.pct - P.pct : null;
-  const corPct = A.pct >= 90 ? 'var(--ok)' : A.pct >= 80 ? 'var(--warn)' : 'var(--crit)';
+  const pode = S.boot.usuario.perfil === 'completo';
+  return '<section class="panel" style="margin-top:16px" id="csatBox"><div class="csat-head"><h2 style="margin:0">CSAT</h2>' +
+    '<span class="actions" style="gap:10px;align-items:flex-end;flex-wrap:wrap">' +
+    '<label class="f">De<input type="date" id="csDe" value="' + C.periodo.de + '" max="' + S.boot.hoje + '"></label>' +
+    '<label class="f">Até<input type="date" id="csAte" value="' + C.periodo.ate + '" max="' + S.boot.hoje + '"></label>' +
+    '<span class="chips" style="margin-bottom:2px">' + [['7', '7 dias'], ['30', '30 dias'], ['mes', 'Este mês']].map(x => '<button class="chip" data-csp="' + x[0] + '">' + x[1] + '</button>').join('') + '</span>' +
+    (pode ? '<button class="btn primary" id="csatImp">Importar CSAT</button>' : '') + '</span></div><div id="csatCorpo">' + csatCorpo(C) + '</div></section>';
+}
+function csatCorpo(C){
+  const A = C.atual, P = C.anterior, G = C.geral;
+  const cor = v => v === null ? 'var(--muted)' : v >= 90 ? 'var(--ok)' : v >= 80 ? 'var(--warn)' : 'var(--crit)';
+  const dif = A.pct !== null && P && P.respostas ? A.pct - P.pct : null;
   const max = Math.max.apply(null, A.porNota) || 1, corN = ['var(--crit)', 'var(--crit)', 'var(--warn)', 'var(--ok)', 'var(--ok)'];
+  let h = '<p class="small ' + (C.ultima && C.ultima < addDias(S.boot.hoje, -3) ? 'ruim' : 'muted') + '" style="margin:-6px 0 14px">' + (C.ultima ? 'Última resposta importada: ' + dd(C.ultima) : 'Nenhuma resposta importada ainda') + '. Satisfeito = nota ' + C.notaPositiva + ' ou 5.</p>';
   h += '<div class="csat-grid"><div>' +
-    '<div class="csat-big" style="color:' + corPct + '">' + fmtN(A.pct, 1) + '%</div><div class="small muted">satisfeitos (nota ' + C.notaPositiva + ' ou mais)</div>' +
-    (dif !== null ? '<div class="small ' + (dif >= 0 ? 'bom' : 'ruim') + '" style="margin-top:4px">' + (dif >= 0 ? '+' : '−') + fmtN(Math.abs(dif), 1) + 'pp contra o mesmo período do mês anterior (' + fmtN(P.pct, 1) + '%)</div>' : '') +
-    '<p style="margin:12px 0 0"><b>' + A.respostas + '</b> respostas · média <b>' + fmtN(A.media, 2) + '</b></p>' +
-    '<div class="notas">' + [5, 4, 3, 2, 1].map(n => '<div class="n"><span>' + n + '★</span><span class="b"><i style="width:' + (A.porNota[n - 1] / max * 100) + '%;background:' + corN[n - 1] + '"></i></span><span class="small muted" style="text-align:right">' + A.porNota[n - 1] + '</span></div>').join('') + '</div></div>' +
-    '<div><h3 style="margin:0 0 6px">Por atendente</h3><div class="tbl-wrap"><table class="lista" style="min-width:0"><thead><tr><th>Atendente</th><th style="text-align:right">Resp.</th><th style="text-align:right">Satisf.</th></tr></thead><tbody>' +
+    '<div class="kpis" style="grid-template-columns:1fr 1fr;margin-bottom:14px">' +
+    '<div><b style="color:' + cor(A.pct) + ';font-size:34px">' + (A.pct === null ? '—' : fmtN(A.pct, 1)) + '</b><span>CSAT do período</span>' +
+      (dif !== null ? '<span class="vs ' + (dif >= 0 ? 'bom' : 'ruim') + '">' + (dif >= 0 ? '+' : '−') + fmtN(Math.abs(dif), 1) + 'pp vs. período anterior</span>' : '') + '</div>' +
+    '<div><b style="color:' + cor(G.pct) + ';font-size:34px">' + (G.pct === null ? '—' : fmtN(G.pct, 1)) + '</b><span>CSAT geral (todo o histórico, ' + G.respostas + ' respostas)</span></div></div>' +
+    (A.respostas ? '<p style="margin:0"><b>' + A.respostas + '</b> respostas no período · média <b>' + fmtN(A.media, 2) + '</b></p>' +
+      '<div class="notas">' + [1, 2, 3, 4, 5].map(n => '<div class="n"><span>Nota ' + n + '</span><span class="b"><i style="width:' + (A.porNota[n - 1] / max * 100) + '%;background:' + corN[n - 1] + '"></i></span><span class="small" style="text-align:right"><b>' + A.porNota[n - 1] + '</b></span></div>').join('') + '</div>'
+      : '<div class="empty">Nenhuma resposta neste período.</div>') + '</div>';
+  if (!A.respostas) return h + '</div>';
+  h += '<div><h3 style="margin:0 0 6px">Por atendente</h3><div class="tbl-wrap"><table class="lista" style="min-width:0"><thead><tr><th>Atendente</th><th style="text-align:right">Resp.</th><th style="text-align:right">CSAT</th></tr></thead><tbody>' +
     C.porOperadora.map(o => { const v = o.pctAnterior !== null && o.pct !== null ? o.pct - o.pctAnterior : null;
-      return '<tr><td>' + esc(o.nome) + '</td><td style="text-align:right">' + o.respostas + '</td><td style="text-align:right"><b>' + fmtN(o.pct, 0) + '%</b>' +
+      return '<tr><td>' + esc(o.nome) + '</td><td style="text-align:right">' + o.respostas + '</td><td style="text-align:right"><b>' + fmtN(o.pct, 0) + '</b>' +
         (v !== null && Math.round(v) ? '<span class="when ' + (v > 0 ? 'bom' : 'ruim') + '">' + (v > 0 ? '+' : '−') + fmtN(Math.abs(v), 0) + 'pp</span>' : '') + '</td></tr>'; }).join('') +
     '</tbody></table></div></div>' +
-    '<div><h3 style="margin:0 0 6px">Notas baixas (30 dias)</h3>' + (C.baixas.length ? C.baixas.map(b =>
+    '<div><h3 style="margin:0 0 6px">Notas baixas do período</h3>' + (C.baixas.length ? C.baixas.map(b =>
       '<div class="baixa"><span class="nt">' + b.nota + '</span><b>' + esc(b.cliente || 'cliente') + '</b> <span class="muted">· ' + esc(b.operadora || 'sem atendente') + ' · ' + dd(b.data) + (b.hora ? ' ' + esc(b.hora) : '') + '</span>' +
-      (b.comentario ? '<q>' + esc(b.comentario) + '</q>' : '') + '</div>').join('') : '<div class="empty">Nenhuma nota baixa nos últimos 30 dias.</div>') + '</div></div></section>';
+      (b.comentario ? '<q>' + esc(b.comentario) + '</q>' : '') + '</div>').join('') : '<div class="empty">Nenhuma nota baixa no período.</div>') + '</div></div>';
   return h;
 }
-function ligarCSAT(depois){ if ($('#csatImp')) $('#csatImp').addEventListener('click', () => importarCSAT(depois)); }
+function recarregarCSAT(){
+  const de = $('#csDe').value, ate = $('#csAte').value;
+  if (!de || !ate || de > ate) return toast('Escolha um período válido.', true);
+  $('#csatCorpo').style.opacity = '.5';
+  call('csatResumo', { de: de, ate: ate }).then(r => { S.csatPer = { de: de, ate: ate }; $('#csatCorpo').innerHTML = csatCorpo(r); $('#csatCorpo').style.opacity = ''; })
+    .catch(e => { $('#csatCorpo').style.opacity = ''; toast(e.message, true); });
+}
+function ligarCSAT(depois){
+  if ($('#csatImp')) $('#csatImp').addEventListener('click', () => importarCSAT(() => { if ($('#csDe')) recarregarCSAT(); else if (depois) depois(); }));
+  if (!$('#csDe')) return;
+  ['#csDe', '#csAte'].forEach(id => $(id).addEventListener('change', recarregarCSAT));
+  $$('[data-csp]').forEach(b => b.addEventListener('click', () => {
+    const h = S.boot.hoje;
+    $('#csAte').value = h;
+    $('#csDe').value = b.dataset.csp === 'mes' ? h.slice(0, 8) + '01' : addDias(h, -(Number(b.dataset.csp) - 1));
+    recarregarCSAT();
+  }));
+  if (S.csatPer && (S.csatPer.de !== $('#csDe').value || S.csatPer.ate !== $('#csAte').value)) { $('#csDe').value = S.csatPer.de; $('#csAte').value = S.csatPer.ate; recarregarCSAT(); }
+}
 
 /** Importação em dois passos: cola, confere a prévia e só então grava. */
 function importarCSAT(depois){
@@ -1902,12 +1940,12 @@ function trocarMinhaSenha(){
   });
   d.showModal();
 }
-function sair(){ lsSet('pw_token', ''); location.reload(); }
+function sair(){ lsSet('pw_token', ''); lsSet('painel_cache', ''); location.reload(); }
 function iniciar(){
   const externo = !(window.google && google.script && google.script.run);
   if (externo && (!API_URL || !lsGet('pw_token'))) return loginExterno();
-  call('bootstrap').then(r => {
-    S.boot = r;
+  call('bootstrap', { comPainel: true }).then(r => {
+    S.boot = r; S.painelPronto = r.painel || null; delete r.painel;
     $('#brand').textContent = r.cfg.nome_sistema; document.title = (r.cfg.nome_sistema ? r.cfg.nome_sistema + ' · ' : '') + 'Cellfy';
     $('#whoami').textContent = S.boot.usuario.nome;
     $('#sheetLink').href = r.planilhaUrl; $('#sheetLink').hidden = false;
