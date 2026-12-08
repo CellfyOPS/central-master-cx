@@ -308,6 +308,7 @@ tr.inativo td{opacity:.55}
     <button class="nav" data-view="lancar">Lançar</button>
     <button class="nav" data-view="equipe">Equipe</button>
     <button class="nav" data-view="cancel">Cancelamentos</button>
+    <button class="nav" data-view="csat">CSAT</button>
     <button class="nav" data-view="relatorio">Relatório</button>
     <button class="nav" data-view="config" hidden>Configurações</button>
     <div class="rail-foot"><a id="sheetLink" target="_blank" rel="noopener">Abrir planilha base</a></div>
@@ -547,7 +548,7 @@ function rotGrupo(i){ return i.grupo ? (i.conta && i.conta !== 'Geral' ? i.conta
 function go(view, opts){
   S.view = view;
   $$('.nav').forEach(b => b.setAttribute('aria-current', b.dataset.view === view ? 'page' : 'false'));
-  const v = { painel: viewPainel, analises: viewAnalises, lancar: viewLancar, equipe: viewEquipe, relatorio: viewRelatorio, cancel: viewCancel, config: viewConfig }[view];
+  const v = { painel: viewPainel, analises: viewAnalises, lancar: viewLancar, equipe: viewEquipe, relatorio: viewRelatorio, cancel: viewCancel, config: viewConfig, csat: viewCSAT }[view];
   v(opts || {});
   window.scrollTo(0, 0);
 }
@@ -618,7 +619,7 @@ function renderPainel(){
   h += '</div>';
   if (!algum) h += '<div class="empty">Nenhum indicador ' + (fx ? ROT[fx].toLowerCase() : 'com meta') + ' agora.</div>';
 
-  h += csatHtml(d.csat);
+  h += csatMini(d.csat);
   const E = d.equipe;
   h += '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr));margin-top:16px">';
   h += '<section class="panel"><h2>Equipe no mês</h2>' + rankHtml(E) + '</section>';
@@ -629,7 +630,7 @@ function renderPainel(){
     : '<div class="empty">Nada registrado ainda.</div>') + '</section></div>';
   $('#main').innerHTML = h;
   const iniMes = S.boot.hoje.slice(0, 8) + '01';
-  ligarCSAT(viewPainel);
+  if ($('#csatAbrir')) $('#csatAbrir').addEventListener('click', () => go('csat'));
   $$('[data-fx]').forEach(b => b.addEventListener('click', () => { S.dashFiltro = S.dashFiltro === b.dataset.fx ? '' : b.dataset.fx; renderPainel(); }));
   if ($('#fxLimpar')) $('#fxLimpar').addEventListener('click', () => { S.dashFiltro = ''; renderPainel(); });
   $$('[data-lancar]').forEach(b => b.addEventListener('click', () => go('lancar', { bloco: b.dataset.lancar, data: d.referencia })));
@@ -652,12 +653,43 @@ function renderPainel(){
 function csatHtml(C){
   if (!C) return '';
   const pode = S.boot.usuario.perfil === 'completo';
-  return '<section class="panel" style="margin-top:16px" id="csatBox"><div class="csat-head"><h2 style="margin:0">CSAT</h2>' +
+  return '<section class="panel" style="margin-top:16px" id="csatBox"><div class="csat-head"><h2 style="margin:0">Resumo do período</h2>' +
     '<span class="actions" style="gap:10px;align-items:flex-end;flex-wrap:wrap">' +
     '<label class="f">De<input type="date" id="csDe" value="' + C.periodo.de + '" max="' + S.boot.hoje + '"></label>' +
     '<label class="f">Até<input type="date" id="csAte" value="' + C.periodo.ate + '" max="' + S.boot.hoje + '"></label>' +
     '<span class="chips" style="margin-bottom:2px">' + [['7', '7 dias'], ['30', '30 dias'], ['mes', 'Este mês']].map(x => '<button class="chip" data-csp="' + x[0] + '">' + x[1] + '</button>').join('') + '</span>' +
     (pode ? '<button class="btn primary" id="csatImp">Importar CSAT</button>' : '') + '</span></div><div id="csatCorpo">' + csatCorpo(C) + '</div></section>';
+}
+/** Painel: resumo pequeno do mês, com atalho para a tela CSAT. */
+function csatMini(C){
+  if (!C) return '';
+  const A = C.atual, cor = v => v === null ? 'var(--muted)' : v >= 90 ? 'var(--ok)' : v >= 80 ? 'var(--warn)' : 'var(--crit)';
+  return '<section class="panel" style="margin-top:16px"><div class="csat-head" style="margin-bottom:8px"><h2 style="margin:0">CSAT no mês</h2><button class="btn" id="csatAbrir">Abrir CSAT</button></div>' +
+    '<div class="kpis"><div><b style="color:' + cor(A.pct) + '">' + (A.pct === null ? '—' : fmtN(A.pct, 1)) + '</b><span>CSAT do mês</span></div>' +
+    '<div><b>' + A.respostas + '</b><span>respostas</span></div><div><b style="color:' + cor(C.geral.pct) + '">' + (C.geral.pct === null ? '—' : fmtN(C.geral.pct, 1)) + '</b><span>CSAT geral</span></div>' +
+    '<div><b' + (C.baixas.length ? ' style="color:var(--crit)"' : '') + '>' + (A.porNota[0] + A.porNota[1] + A.porNota[2]) + '</b><span>notas 1 a 3</span></div></div>' +
+    '<p class="small ' + (C.ultima && C.ultima < addDias(S.boot.hoje, -3) ? 'ruim' : 'muted') + '" style="margin:10px 0 0">' + (C.ultima ? 'Última resposta importada: ' + dd(C.ultima) : 'Nenhuma resposta importada ainda') + '</p></section>';
+}
+
+/* ===== Tela CSAT: período De/Até, igual à planilha ===== */
+function viewCSAT(){
+  const h = S.boot.hoje, per = S.csatPer || { de: h.slice(0, 8) + '01', ate: h };
+  $('#main').innerHTML = '<div class="page-head"><div><h1>CSAT</h1><p class="sub">Escolha o período nas datas. Todos os números somam só as respostas desse período.</p></div></div><div id="csatTela"><div class="loading">Calculando</div></div>';
+  call('csatResumo', { de: per.de, ate: per.ate, lista: true }).then(r => {
+    $('#csatTela').innerHTML = csatHtml(r) + '<section class="panel" style="margin-top:16px" id="csatLista">' + csatListaHtml(r) + '</section>';
+    ligarCSAT(); ligarListaCSAT(r);
+  }).catch(e => { $('#csatTela').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+}
+function csatListaHtml(C){
+  const R = C.respostas || [], f = S.csatNota || 0, lista = f ? R.filter(x => x.nota === f) : R;
+  return '<div class="csat-head" style="margin-bottom:8px"><h2 style="margin:0">Respostas do período</h2><div class="chips">' +
+    [[0, 'Todas (' + R.length + ')']].concat([1, 2, 3, 4, 5].map(n => [n, 'Nota ' + n + ' (' + R.filter(x => x.nota === n).length + ')'])).map(x => '<button class="chip" data-cn="' + x[0] + '" aria-pressed="' + (f === x[0]) + '">' + x[1] + '</button>').join('') + '</div></div>' +
+    (lista.length ? '<div class="tbl-wrap"><table class="lista"><thead><tr><th>Data</th><th style="text-align:center">Nota</th><th>Cliente</th><th>Atendente</th><th>Comentário</th></tr></thead><tbody>' +
+      lista.map(x => '<tr><td>' + dd(x.data) + (x.hora ? ' ' + esc(x.hora) : '') + '</td><td style="text-align:center"><b style="color:' + (x.nota >= C.notaPositiva ? 'var(--ok)' : 'var(--crit)') + '">' + x.nota + '</b></td><td>' + esc(x.cliente) + '</td><td>' + esc(x.operadora || '—') + '</td><td class="small">' + esc(x.comentario) + '</td></tr>').join('') +
+      '</tbody></table></div>' : '<div class="empty">Nenhuma resposta' + (f ? ' com nota ' + f : '') + ' neste período.</div>');
+}
+function ligarListaCSAT(C){
+  $$('[data-cn]').forEach(b => b.addEventListener('click', () => { S.csatNota = Number(b.dataset.cn); $('#csatLista').innerHTML = csatListaHtml(C); ligarListaCSAT(C); }));
 }
 function csatCorpo(C){
   const A = C.atual, P = C.anterior, G = C.geral;
@@ -688,7 +720,9 @@ function recarregarCSAT(){
   const de = $('#csDe').value, ate = $('#csAte').value;
   if (!de || !ate || de > ate) return toast('Escolha um período válido.', true);
   $('#csatCorpo').style.opacity = '.5';
-  call('csatResumo', { de: de, ate: ate }).then(r => { S.csatPer = { de: de, ate: ate }; $('#csatCorpo').innerHTML = csatCorpo(r); $('#csatCorpo').style.opacity = ''; })
+  const tela = !!$('#csatLista');
+  call('csatResumo', { de: de, ate: ate, lista: tela }).then(r => { S.csatPer = { de: de, ate: ate }; $('#csatCorpo').innerHTML = csatCorpo(r); $('#csatCorpo').style.opacity = '';
+    if (tela) { $('#csatLista').innerHTML = csatListaHtml(r); ligarListaCSAT(r); } })
     .catch(e => { $('#csatCorpo').style.opacity = ''; toast(e.message, true); });
 }
 function ligarCSAT(depois){
@@ -2069,7 +2103,7 @@ function iniciar(){
       mk('btnSenha', 'Trocar minha senha', trocarMinhaSenha); mk('btnSair', 'Sair', sair);
     }
     const perfil = S.boot.usuario.perfil || 'visualizar';
-    const visiveis = { completo: ['painel','analises','lancar','equipe','cancel','relatorio'], cancelamentos: ['cancel'], visualizar: ['painel','analises','relatorio'] }[perfil] || ['painel','analises','relatorio'];
+    const visiveis = { completo: ['painel','analises','lancar','equipe','cancel','csat','relatorio'], cancelamentos: ['cancel'], visualizar: ['painel','analises','csat','relatorio'] }[perfil] || ['painel','analises','csat','relatorio'];
     if (S.boot.usuario.admin) visiveis.push('config');
     $$('.nav').forEach(b => { b.hidden = visiveis.indexOf(b.dataset.view) < 0; });
     if (perfil !== 'completo' && !S.boot.usuario.admin) $('#sheetLink').hidden = true;
