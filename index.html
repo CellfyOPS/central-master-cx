@@ -234,6 +234,42 @@ table.lista td > b:first-child{white-space:nowrap}
 .baixa:last-child{border-bottom:0}
 .baixa .nt{display:inline-block;min-width:22px;text-align:center;font-weight:700;border-radius:5px;padding:0 5px;margin-right:6px;background:var(--crit-soft);color:var(--crit)}
 .baixa q{display:block;color:var(--muted);margin-top:3px;quotes:none}
+/* Voz do Cliente */
+.voc-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.voc-kpis > div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.voc-kpis b{display:block;font-family:var(--display);font-size:30px;line-height:1.1}
+.voc-kpis span{font-size:13px;color:var(--muted)}
+.voc-kpis i{display:block;font-style:normal;font-size:12px;font-weight:600;margin-top:2px}
+.voc-cols{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.voc-cols > .main{flex:999 1 480px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.voc-cols > aside{flex:1 1 260px;display:flex;flex-direction:column;gap:14px}
+.relato{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.relato .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+.relato .top b{color:var(--ink);font-size:15px}
+.relato q{font-size:15px;line-height:1.45;quotes:"“" "”"}
+.relato .bot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--surface-2);margin:0 4px 2px 0}
+.pill.neg{background:var(--crit-soft);color:var(--crit)}.pill.pos{background:var(--ok-soft);color:var(--ok)}.pill.tema{background:#EFEAF8;color:#4A1078}
+.barra3{height:12px;border-radius:5px;overflow:hidden;display:flex;background:var(--surface-2)}
+.barra3 i{display:block;height:100%}
+.tema-row{display:grid;grid-template-columns:120px minmax(0,1fr) 30px;gap:8px;align-items:center;font-size:13px;margin-bottom:8px;cursor:pointer}
+.tema-row:hover{color:var(--accent)}
+.funil-row{display:grid;grid-template-columns:130px minmax(0,1fr) 60px;gap:10px;align-items:center;font-size:14px;margin-bottom:10px}
+.funil-row .b{height:20px;background:var(--surface-2);border-radius:6px;overflow:hidden}.funil-row .b i{display:block;height:100%;background:var(--accent)}
+.temas-chk{display:flex;flex-wrap:wrap;gap:6px}
+.temas-chk label{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:13px;cursor:pointer}
+.temas-chk input{margin:0}
+.sent-opts{display:flex;gap:6px}
+.sent-opts label{flex:1;text-align:center;border:1px solid var(--line);border-radius:8px;padding:8px;cursor:pointer;font-size:14px;font-weight:600}
+.sent-opts input{position:absolute;opacity:0;pointer-events:none}
+.sent-opts label:has(input:checked){outline:2px solid var(--accent);background:var(--surface-2)}
+.rel-doc{background:#fff;color:#121025;max-width:900px;margin:0 auto;padding:32px 36px;border:1px solid var(--line);border-radius:12px}
+.rel-doc h2{font-family:var(--display);font-size:22px;margin:24px 0 10px;border-bottom:2px solid #121025;padding-bottom:4px}
+.rel-doc h3{margin:14px 0 6px;font-size:16px}
+.rel-doc blockquote{margin:6px 0;padding:8px 12px;background:#F7F5FB;border-radius:8px;font-size:14px}
+.rel-doc table{width:100%;border-collapse:collapse;font-size:14px}
+.rel-doc td,.rel-doc th{padding:6px 4px;border-bottom:1px solid #E4E1EC;text-align:left}
+@media print{ body.imprimindo .rail, body.imprimindo .page-head, body.imprimindo .tabs, body.imprimindo #vocRelForm{display:none!important} body.imprimindo .rel-doc{border:0;padding:0;max-width:none} }
 /* Clicáveis */
 .score .sc{all:unset;cursor:pointer;border-radius:8px;padding:4px 8px;margin:-4px -8px}
 .score .sc:hover{background:var(--surface-2)}
@@ -309,6 +345,7 @@ tr.inativo td{opacity:.55}
     <button class="nav" data-view="equipe">Equipe</button>
     <button class="nav" data-view="cancel">Cancelamentos</button>
     <button class="nav" data-view="csat">CSAT</button>
+    <button class="nav" data-view="voc">Voz do Cliente</button>
     <button class="nav" data-view="relatorio">Relatório</button>
     <button class="nav" data-view="config" hidden>Configurações</button>
     <div class="rail-foot"><a id="sheetLink" target="_blank" rel="noopener">Abrir planilha base</a></div>
@@ -336,7 +373,7 @@ function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 
 /* Consultas guardadas por alguns minutos: trocar de tela fica instantâneo.
    Qualquer gravação limpa tudo, para ninguém ver número velho depois de salvar. */
-const LEITURAS = ['dashboard', 'analise', 'report', 'getCS', 'getDay', 'getGrid', 'listCancel', 'serieIndicador', 'csatResumo', 'adminGet'];
+const LEITURAS = ['dashboard', 'analise', 'report', 'getCS', 'getDay', 'getGrid', 'listCancel', 'serieIndicador', 'csatResumo', 'adminGet', 'vocList', 'insightList', 'vocReport'];
 const MEMO = {}, MEMO_MS = 3 * 60 * 1000;
 function call(action, payload){
   payload = payload || {};
@@ -548,7 +585,7 @@ function rotGrupo(i){ return i.grupo ? (i.conta && i.conta !== 'Geral' ? i.conta
 function go(view, opts){
   S.view = view;
   $$('.nav').forEach(b => b.setAttribute('aria-current', b.dataset.view === view ? 'page' : 'false'));
-  const v = { painel: viewPainel, analises: viewAnalises, lancar: viewLancar, equipe: viewEquipe, relatorio: viewRelatorio, cancel: viewCancel, config: viewConfig, csat: viewCSAT }[view];
+  const v = { painel: viewPainel, analises: viewAnalises, lancar: viewLancar, equipe: viewEquipe, relatorio: viewRelatorio, cancel: viewCancel, config: viewConfig, csat: viewCSAT, voc: viewVoc }[view];
   v(opts || {});
   window.scrollTo(0, 0);
 }
@@ -671,13 +708,285 @@ function csatMini(C){
     '<p class="small ' + (C.ultima && C.ultima < addDias(S.boot.hoje, -3) ? 'ruim' : 'muted') + '" style="margin:10px 0 0">' + (C.ultima ? 'Última resposta importada: ' + dd(C.ultima) : 'Nenhuma resposta importada ainda') + '</p></section>';
 }
 
+
+/* ===== Voz do Cliente ===== */
+const SENT = { Negativo: 'neg', Positivo: 'pos', Neutro: '' };
+function lista(nome){ return ((S.boot.listas || {})[nome] || []).filter(x => x.ativo !== false).map(x => x.valor); }
+function optsV(arr, sel, vazio){ return (vazio !== undefined ? '<option value="">' + esc(vazio) + '</option>' : '') + arr.map(v => '<option' + (v === sel ? ' selected' : '') + '>' + esc(v) + '</option>').join(''); }
+function pctTxt(v){ return v === null || v === undefined ? '—' : fmtN(v, 0) + '%'; }
+
+function viewVoc(o){
+  o = o || {};
+  const h = S.boot.hoje;
+  S.vocF = Object.assign({ de: h.slice(0, 8) + '01', ate: h, frente: '', plataforma: '', tema: '', sentimento: '', operador: '', busca: '' }, S.vocF || {}, o.filtro || {});
+  S.vocAba = o.aba || S.vocAba || 'relatos';
+  const pode = S.boot.usuario.perfil === 'completo';
+  const abas = [['relatos', 'Relatos'], ['painel', 'Painel'], ['insights', 'Insights para áreas'], ['relatorio', 'Gerar relatório']];
+  $('#main').innerHTML = '<div class="page-head"><div><h1>Voz do Cliente</h1><p class="sub">O que os clientes contaram nos contatos ativos, no pós-venda e nas notas do CSAT.</p></div>' +
+    (pode ? '<button class="btn primary" id="vocNovo">+ Registrar contato</button>' : '') + '</div>' +
+    '<div class="tabs">' + abas.map(a => '<button class="chip" data-va="' + a[0] + '" aria-pressed="' + (a[0] === S.vocAba) + '">' + a[1] + '</button>').join('') + '</div>' +
+    '<div id="vocOut"></div>';
+  $$('[data-va]').forEach(b => b.addEventListener('click', () => viewVoc({ aba: b.dataset.va })));
+  if ($('#vocNovo')) $('#vocNovo').addEventListener('click', () => formRelato({}));
+  ({ relatos: vocRelatos, painel: vocPainel, insights: vocInsights, relatorio: vocRelatorio })[S.vocAba]();
+}
+
+/** Barra de filtros (Relatos e Painel). */
+function vocFiltrosHtml(){
+  const F = S.vocF, pessoas = S.boot.equipe.filter(e => e.perfil !== 'cancelamentos').map(e => e.nome);
+  const sel = (id, rot, arr, v) => '<label class="f">' + rot + '<select id="' + id + '">' + optsV(arr, v, 'Todos') + '</select></label>';
+  return '<div class="panel" style="margin-bottom:16px"><div class="row" style="align-items:flex-end;flex-wrap:wrap;gap:10px">' +
+    '<label class="f">De<input type="date" id="vfDe" value="' + F.de + '" max="' + S.boot.hoje + '"></label>' +
+    '<label class="f">Até<input type="date" id="vfAte" value="' + F.ate + '" max="' + S.boot.hoje + '"></label>' +
+    '<div class="f">Atalhos<div class="chips">' + [['7', '7 dias'], ['30', '30 dias'], ['mes', 'Este mês']].map(x => '<button class="chip" data-vp="' + x[0] + '">' + x[1] + '</button>').join('') + '</div></div>' +
+    sel('vfFrente', 'Frente', lista('voc_frente'), F.frente) + sel('vfPlat', 'Plataforma', lista('conta'), F.plataforma) +
+    sel('vfTema', 'Tema', lista('voc_tema'), F.tema) + sel('vfSent', 'Sentimento', ['Positivo', 'Neutro', 'Negativo'], F.sentimento) +
+    sel('vfOp', 'Operador', pessoas, F.operador) +
+    '<label class="f" style="flex:1;min-width:180px">Buscar<input type="text" id="vfBusca" value="' + esc(F.busca) + '" placeholder="cliente, produto, palavra…"></label>' +
+    '</div></div>';
+}
+function ligarFiltrosVoc(recarregar){
+  const set = () => { Object.assign(S.vocF, { de: $('#vfDe').value, ate: $('#vfAte').value, frente: $('#vfFrente').value, plataforma: $('#vfPlat').value,
+    tema: $('#vfTema').value, sentimento: $('#vfSent').value, operador: $('#vfOp').value, busca: $('#vfBusca').value.trim() }); recarregar(); };
+  ['#vfDe', '#vfAte', '#vfFrente', '#vfPlat', '#vfTema', '#vfSent', '#vfOp'].forEach(id => $(id).addEventListener('change', set));
+  $('#vfBusca').addEventListener('keydown', e => { if (e.key === 'Enter') set(); });
+  $$('[data-vp]').forEach(b => b.addEventListener('click', () => { const h = S.boot.hoje; $('#vfAte').value = h;
+    $('#vfDe').value = b.dataset.vp === 'mes' ? h.slice(0, 8) + '01' : addDias(h, -(Number(b.dataset.vp) - 1)); set(); }));
+}
+function kpisVoc(R, A){
+  const v = (a, b, menor, f) => (A && b !== null && b !== undefined && a !== null) ? (() => { const d = a - b; if (!Math.round(d)) return '<i class="muted">igual ao período anterior</i>'; const bom = menor ? d < 0 : d > 0; return '<i class="' + (bom ? 'bom' : 'ruim') + '">' + (d > 0 ? '+' : '−') + f(Math.abs(d)) + ' vs. anterior</i>'; })() : '';
+  return '<div class="voc-kpis">' +
+    '<div><b>' + R.contatos + '</b><span>contatos feitos</span>' + v(R.contatos, A && A.contatos, false, n => fmtN(n, 0)) + '</div>' +
+    '<div><b>' + pctTxt(R.taxaResposta) + '</b><span>responderam</span>' + v(R.taxaResposta, A && A.taxaResposta, false, n => fmtN(n, 0) + 'pp') + '</div>' +
+    '<div><b>' + R.relatos + '</b><span>relatos registrados</span></div>' +
+    '<div><b style="color:var(--crit)">' + pctTxt(R.pctNegativos) + '</b><span>relatos negativos</span>' + v(R.pctNegativos, A && A.pctNegativos, true, n => fmtN(n, 0) + 'pp') + '</div>' +
+    '<div><b>' + money(R.valorVendas) + '</b><span>vendas geradas (' + R.vendas + ')</span></div></div>';
+}
+function temasHtml(T){
+  if (!T.length) return '<div class="empty">Nenhum relato com tema no período.</div>';
+  return T.map(t => { const n = t.n || 1;
+    return '<div class="tema-row" data-tema="' + esc(t.nome) + '" title="Filtrar por este tema"><span>' + esc(t.nome) + '</span><span class="barra3"><i style="width:' + (t.Negativo / n * 100) + '%;background:var(--crit)"></i><i style="width:' + (t.Neutro / n * 100) + '%;background:#9A96AA"></i><i style="width:' + (t.Positivo / n * 100) + '%;background:var(--ok)"></i></span><b style="text-align:right">' + t.n + '</b></div>'; }).join('') +
+    '<p class="small muted" style="margin:6px 0 0"><span style="color:var(--crit)">■</span> negativo · <span style="color:#9A96AA">■</span> neutro · <span style="color:var(--ok)">■</span> positivo. Clique num tema para filtrar.</p>';
+}
+function cartaoRelato(v){
+  const pode = S.boot.usuario.perfil === 'completo';
+  return '<article class="relato"><div class="top"><span><b>' + esc(v.cliente) + '</b>' + (v.plataforma ? ' · ' + esc(v.plataforma) : '') + (v.pedido ? ' · pedido ' + esc(v.pedido) : '') + '</span>' +
+    '<span>' + ddl(v.data) + ' · ' + esc(v.operador) + ' · ' + esc(v.frente) + (v.origem === 'csat' ? ' · <b style="font-size:12px;color:var(--accent)">CSAT</b>' : '') + '</span></div>' +
+    (v.relato ? '<q>' + esc(v.relato) + '</q>' : '<span class="small muted">' + esc(v.resultado) + (v.motivo ? ' · ' + esc(v.motivo) : '') + '</span>') +
+    '<div class="bot"><div>' + (v.sentimento ? '<span class="pill ' + SENT[v.sentimento] + '">' + esc(v.sentimento) + '</span>' : '') + v.temas.map(t => '<span class="pill tema">' + esc(t) + '</span>').join('') +
+    (v.produto ? '<span class="pill">' + esc(v.produto) + '</span>' : '') + (v.venda ? '<span class="pill pos">venda ' + money(v.valor_venda) + '</span>' : '') +
+    (v.insight_id ? '<span class="pill">no insight ' + esc(v.insight_id) + '</span>' : '') + (v.status === 'aberto' && v.retorno_data ? '<span class="pill" style="background:var(--warn-soft)">retorno ' + dd(v.retorno_data) + '</span>' : '') + '</div>' +
+    (pode ? '<div class="actions" style="gap:8px"><button class="btn" data-ved="' + v.id + '">Editar</button>' + (v.relato ? '<button class="btn" data-vins="' + v.id + '">Virar insight</button>' : '') + '</div>' : '') + '</div></article>';
+}
+function vocRelatos(){
+  $('#vocOut').innerHTML = vocFiltrosHtml() + '<div id="vocCorpo"><div class="loading">Carregando os relatos</div></div>';
+  ligarFiltrosVoc(vocRelatos);
+  call('vocList', S.vocF).then(r => {
+    S.vocDados = r;
+    const R = r.resumo;
+    let h = kpisVoc(R, r.anterior) + '<div class="voc-cols"><div class="main">';
+    h += r.registros.length ? r.registros.map(cartaoRelato).join('') + (r.total > r.registros.length ? '<p class="small muted">Mostrando os ' + r.registros.length + ' mais recentes de ' + r.total + '.</p>' : '')
+      : '<div class="empty">Nenhum contato registrado com esses filtros.' + (S.boot.usuario.perfil === 'completo' ? ' Clique em "+ Registrar contato".' : '') + '</div>';
+    h += '</div><aside><section class="panel"><h2>Temas do período</h2>' + temasHtml(R.temas) + '</section>' +
+      '<section class="panel"><h2>Retornos para hoje' + (r.totalRetornos ? ' (' + r.totalRetornos + ')' : '') + '</h2>' +
+      (r.retornos.length ? r.retornos.map(v => '<div class="baixa" style="cursor:pointer" data-ved="' + v.id + '"><b>' + esc(v.cliente) + '</b> <span class="muted">· ' + esc(v.plataforma) + ' · ' + (v.retorno_data < S.boot.hoje ? '<span class="ruim">venceu ' + dd(v.retorno_data) + '</span>' : 'hoje') + '</span><q>' + esc(v.proximo_passo || 'sem descrição') + '</q></div>').join('')
+        : '<div class="empty">Nenhum retorno pendente.</div>') + '</section></aside></div>';
+    $('#vocCorpo').innerHTML = h;
+    ligarCartoes();
+  }).catch(e => { $('#vocCorpo').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+}
+function ligarCartoes(){
+  const todos = (S.vocDados.registros || []).concat(S.vocDados.retornos || []);
+  $$('[data-ved]').forEach(b => b.addEventListener('click', () => formRelato(todos.find(v => v.id === b.dataset.ved) || {})));
+  $$('[data-vins]').forEach(b => b.addEventListener('click', () => formInsight({ relatos: [b.dataset.vins] }, todos.find(v => v.id === b.dataset.vins))));
+  $$('[data-tema]').forEach(b => b.addEventListener('click', () => { S.vocF.tema = b.dataset.tema; viewVoc({ aba: 'relatos' }); }));
+}
+
+/** Formulário de contato / relato. v.csat = resposta de CSAT de origem (Registrar motivo). */
+function formRelato(v, depois){
+  const novo = !v.id, c = v.csat;
+  v = Object.assign({ data: S.boot.hoje, operador: S.boot.usuario.nome, frente: lista('voc_frente')[0] || '', resultado: 'Falou com o cliente', temas: [], status: 'concluído' }, v);
+  if (c && novo) Object.assign(v, { data: c.data, cliente: c.cliente, operador: c.operadora || S.boot.usuario.nome, motivo: 'Nota baixa no CSAT', sentimento: 'Negativo', csat_ref: c.ref, frente: lista('voc_frente').indexOf('Pós-venda') >= 0 ? 'Pós-venda' : v.frente });
+  const pessoas = S.boot.equipe.filter(e => e.ativa && e.perfil !== 'cancelamentos').map(e => e.nome);
+  if (v.operador && pessoas.indexOf(v.operador) < 0) pessoas.push(v.operador);
+  const d = $('#dlg'); d.className = 'wide';
+  d.innerHTML = '<div class="dlg-head"><h2 style="margin:0 0 6px">' + (novo ? (c ? 'Motivo da nota ' + c.nota : 'Registrar contato') : 'Editar contato') + '</h2><button class="x" aria-label="Fechar">×</button></div>' +
+    (c ? '<div class="editando" style="margin-bottom:12px">CSAT <b>' + c.nota + '</b> de <b>' + esc(c.cliente) + '</b> em ' + ddl(c.data) + (c.comentario ? ': “' + esc(c.comentario) + '”' : '') + '</div>' : '') +
+    '<div class="fgrid">' +
+    '<label class="f">Data do contato<input type="date" id="rData" value="' + v.data + '" max="' + S.boot.hoje + '"></label>' +
+    '<label class="f">Operador<select id="rOp">' + optsV(pessoas, v.operador) + '</select></label>' +
+    '<label class="f">Cliente<input type="text" id="rCli" value="' + esc(v.cliente || '') + '"></label>' +
+    '<label class="f">Plataforma<select id="rPlat">' + optsV(lista('conta'), v.plataforma, '') + '</select></label>' +
+    '<label class="f">Nº do pedido<input type="text" id="rPed" value="' + esc(v.pedido || '') + '"></label>' +
+    '<label class="f">Canal do contato<select id="rCanal">' + optsV(lista('voc_canal'), v.canal, '') + '</select></label>' +
+    '<label class="f">Frente<select id="rFrente">' + optsV(lista('voc_frente'), v.frente) + '</select></label>' +
+    '<label class="f">Motivo do contato<select id="rMot">' + optsV(lista('voc_motivo'), v.motivo, '') + '</select></label>' +
+    '<label class="f full">Resultado<select id="rRes">' + optsV(lista('voc_resultado'), v.resultado) + '</select></label>' +
+    '<div id="rConversa" class="full" style="display:contents">' +
+    '<label class="f full">Relato do cliente (o que ele disse, com as palavras dele)<textarea id="rRel" style="min-height:90px">' + esc(v.relato || '') + '</textarea></label>' +
+    '<div class="f full">Tema (pode marcar mais de um)<div class="temas-chk">' + lista('voc_tema').map(t => '<label><input type="checkbox" value="' + esc(t) + '"' + (v.temas.indexOf(t) >= 0 ? ' checked' : '') + '> ' + esc(t) + '</label>').join('') + '</div></div>' +
+    '<div class="f full">Sentimento<div class="sent-opts">' + ['Positivo', 'Neutro', 'Negativo'].map(x => '<label style="color:' + ({ Positivo: 'var(--ok)', Negativo: 'var(--crit)', Neutro: 'var(--ink)' }[x]) + '"><input type="radio" name="rSent" value="' + x + '"' + (v.sentimento === x ? ' checked' : '') + '>' + x + '</label>').join('') + '</div></div>' +
+    '<label class="f">Produto citado (opcional)<input type="text" id="rProd" value="' + esc(v.produto || '') + '" placeholder="ex.: Volante PXN V10"></label>' +
+    '<label class="f chk" style="align-self:end"><input type="checkbox" id="rVenda"' + (v.venda ? ' checked' : '') + '> O contato gerou venda</label>' +
+    '<label class="f" id="wVal"' + (v.venda ? '' : ' hidden') + '>Valor da venda (R$)<input type="text" id="rVal" inputmode="decimal" value="' + (v.valor_venda ? String(v.valor_venda).replace('.', ',') : '') + '"></label>' +
+    '<label class="f" id="wPedV"' + (v.venda ? '' : ' hidden') + '>Pedido da venda<input type="text" id="rPedV" value="' + esc(v.pedido_venda || '') + '"></label>' +
+    '</div>' +
+    '<label class="f full">Próximo passo (opcional)<input type="text" id="rProx" value="' + esc(v.proximo_passo || '') + '" placeholder="ex.: avisar quando a peça chegar"></label>' +
+    '<label class="f">Data de retorno<input type="date" id="rRet" value="' + esc(v.retorno_data || '') + '"></label>' +
+    '<label class="f chk" style="align-self:end"><input type="checkbox" id="rConc"' + (v.status === 'aberto' ? '' : ' checked') + '> Contato concluído (sem retorno pendente)</label>' +
+    '</div>';
+  d.innerHTML += '<div class="actions" style="justify-content:space-between;margin-top:16px"><span>' + (!novo ? '<button class="btn" id="rDel" style="color:var(--crit)">Excluir</button>' : '') + '</span><button class="btn primary" id="rSalvar">Salvar</button></div>';
+  $('.x', d).addEventListener('click', () => d.close());
+  if (!d.open) d.showModal();
+  const conversa = () => { $('#rConversa', d).style.display = $('#rRes', d).value === 'Falou com o cliente' ? 'contents' : 'none'; };
+  $('#rRes', d).addEventListener('change', conversa); conversa();
+  $('#rVenda', d).addEventListener('change', e => { $('#wVal', d).hidden = $('#wPedV', d).hidden = !e.target.checked; });
+  $('#rRet', d).addEventListener('change', e => { if (e.target.value) $('#rConc', d).checked = false; });
+  $('#rCli', d).focus();
+  $('#rSalvar', d).addEventListener('click', () => {
+    const falou = $('#rRes', d).value === 'Falou com o cliente';
+    const sent = $('input[name="rSent"]:checked', d);
+    const relato = { id: v.id || '', csat_ref: v.csat_ref || '', data: $('#rData', d).value, operador: $('#rOp', d).value, cliente: $('#rCli', d).value, plataforma: $('#rPlat', d).value,
+      pedido: $('#rPed', d).value, canal: $('#rCanal', d).value, frente: $('#rFrente', d).value, motivo: $('#rMot', d).value, resultado: $('#rRes', d).value,
+      relato: falou ? $('#rRel', d).value : '', temas: falou ? $$('.temas-chk input:checked', d).map(x => x.value) : [], sentimento: falou && sent ? sent.value : '',
+      produto: falou ? $('#rProd', d).value : '', venda: falou && $('#rVenda', d).checked, valor_venda: $('#rVal', d).value, pedido_venda: $('#rPedV', d).value,
+      proximo_passo: $('#rProx', d).value, retorno_data: $('#rRet', d).value, status: $('#rConc', d).checked ? 'concluído' : 'aberto' };
+    const b = $('#rSalvar', d); b.disabled = true;
+    call('vocSave', { relato: relato }).then(() => { d.close(); toast('Contato salvo.'); (depois || (() => viewVoc()))(); })
+      .catch(e => { b.disabled = false; toast(e.message, true); });
+  });
+  if ($('#rDel', d)) $('#rDel', d).addEventListener('click', () => confirmar('Excluir contato', '<p>O registro de <b>' + esc(v.cliente) + '</b> será excluído.</p>', 'Excluir',
+    () => call('vocDelete', { id: v.id }).then(() => { toast('Contato excluído.'); (depois || (() => viewVoc()))(); }).catch(e => toast(e.message, true))));
+}
+
+function vocPainel(){
+  $('#vocOut').innerHTML = vocFiltrosHtml() + '<div id="vocCorpo"><div class="loading">Calculando</div></div>';
+  ligarFiltrosVoc(vocPainel);
+  call('vocList', S.vocF).then(r => {
+    S.vocDados = r;
+    const R = r.resumo, F = R.funil, maxF = F.procurados || 1;
+    const fr = (rot, n) => '<div class="funil-row"><span>' + rot + '</span><span class="b"><i style="width:' + (n / maxF * 100) + '%"></i></span><b style="text-align:right">' + n + '</b></div>';
+    const frentes = lista('voc_frente'), cores = ['var(--accent)', '#1C8FA8', '#B5651D', '#2E7D5B'];
+    const maxS = Math.max.apply(null, r.semanas.map(w => w.total).concat([1]));
+    let h = kpisVoc(R, r.anterior) + '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(380px,1fr))">';
+    h += '<section class="panel"><h2>Funil do contato ativo</h2>' + (F.procurados ? fr('Procurados', F.procurados) + fr('Responderam', F.responderam) + fr('Compraram', F.compraram) +
+      '<p class="small muted" style="margin:4px 0 0">Frente Vendas/ativo. Conversão: <b>' + pctTxt(F.procurados ? F.compraram / F.procurados * 100 : null) + '</b> · ' + money(R.valorVendas) + ' em vendas.</p>' : '<div class="empty">Nenhum contato da frente Vendas/ativo no período.</div>') + '</section>';
+    h += '<section class="panel"><h2>Temas × sentimento</h2>' + temasHtml(R.temas) + '</section>';
+    h += '<section class="panel"><h2>Produtos mais citados</h2>' + (R.produtos.length ? '<div class="tbl-wrap"><table class="lista" style="min-width:0"><thead><tr><th>Produto</th><th style="text-align:right">Citações</th><th style="text-align:right">Negativas</th><th>Principal tema</th></tr></thead><tbody>' +
+      R.produtos.map(p => '<tr><td><b>' + esc(p.nome) + '</b></td><td style="text-align:right">' + p.n + '</td><td style="text-align:right" class="ruim">' + p.neg + '</td><td class="muted">' + esc(p.assunto) + '</td></tr>').join('') + '</tbody></table></div>' : '<div class="empty">Nenhum produto citado no período.</div>') + '</section>';
+    h += '<section class="panel"><h2>Contatos por semana</h2>' + (r.semanas.length ? '<div style="display:flex;align-items:flex-end;gap:12px;height:170px;border-bottom:1px solid var(--line);padding:0 4px">' +
+      r.semanas.map(w => '<div style="flex:1;max-width:72px;margin:0 auto;display:flex;flex-direction:column;justify-content:flex-end;height:100%" title="Semana de ' + dd(w.semana) + ': ' + w.total + '"><b style="text-align:center;font-size:13px">' + w.total + '</b>' +
+        frentes.concat(['Sem frente']).map((f, i) => w.frentes[f] ? '<i style="display:block;height:' + (w.frentes[f] / maxS * 130) + 'px;background:' + (cores[i] || '#9A96AA') + '"></i>' : '').reverse().join('') + '</div>').join('') + '</div>' +
+      '<div style="display:flex;gap:12px;padding:4px 4px 0;font-size:12px" class="muted">' + r.semanas.map(w => '<span style="flex:1;max-width:72px;margin:0 auto;text-align:center">' + dd(w.semana) + '</span>').join('') + '</div>' +
+      '<p class="small" style="margin:8px 0 0">' + frentes.map((f, i) => '<span style="color:' + cores[i] + '">■</span> ' + esc(f)).join(' · ') + '</p>' : '<div class="empty">Sem contatos no período.</div>') + '</section>';
+    h += '<section class="panel"><h2>Por operador</h2>' + (R.porOperador.length ? R.porOperador.map(o => '<div class="funil-row"><span>' + esc(o.nome) + '</span><span class="b"><i style="width:' + (o.n / R.porOperador[0].n * 100) + '%;background:#1C8FA8"></i></span><b style="text-align:right">' + o.n + '</b></div>').join('') : '<div class="empty">—</div>') + '</section>';
+    h += '<section class="panel"><h2>Por motivo do contato</h2>' + (R.porMotivo.length ? R.porMotivo.map(o => '<div class="funil-row"><span>' + esc(o.nome) + '</span><span class="b"><i style="width:' + (o.n / R.porMotivo[0].n * 100) + '%;background:#B5651D"></i></span><b style="text-align:right">' + o.n + '</b></div>').join('') : '<div class="empty">—</div>') + '</section>';
+    h += '</div>';
+    const falas = r.registros.filter(v => v.relato).slice(0, 6);
+    if (falas.length) h += '<section class="panel" style="margin-top:16px"><h2>Relatos recentes</h2><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">' +
+      falas.map(v => '<blockquote style="margin:0;padding:12px 14px;background:var(--surface-2);border-radius:10px">“' + esc(v.relato) + '”<footer class="small muted" style="margin-top:6px">' + esc(v.cliente) + ' · ' + esc(v.plataforma) + ' · ' + esc(v.temas.join(', ')) + '</footer></blockquote>').join('') + '</div></section>';
+    $('#vocCorpo').innerHTML = h;
+    ligarCartoes();
+  }).catch(e => { $('#vocCorpo').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+}
+
+function vocInsights(){
+  const pode = S.boot.usuario.perfil === 'completo';
+  $('#vocOut').innerHTML = '<div class="panel"><div class="actions" style="justify-content:space-between;margin-bottom:12px"><p class="small muted" style="margin:0">Insights são os achados que vão para outras áreas, com os relatos que os sustentam. Crie a partir de um relato (botão "Virar insight") ou aqui.</p>' +
+    (pode ? '<button class="btn primary" id="insNovo">Novo insight</button>' : '') + '</div><div id="insLista"><div class="loading">Carregando</div></div></div>';
+  if ($('#insNovo')) $('#insNovo').addEventListener('click', () => formInsight({}));
+  call('insightList').then(r => {
+    S.insDados = r.insights;
+    const cor = { 'Enviado': '', 'Em análise': 'style="background:var(--warn-soft)"', 'Resolvido': 'class="pill pos"', 'Descartado': '' };
+    $('#insLista').innerHTML = r.insights.length ? '<div class="tbl-wrap"><table class="lista"><thead><tr><th>Insight</th><th>Área</th><th>Relatos</th><th>Status</th><th>Responsável · prazo</th></tr></thead><tbody>' +
+      r.insights.map(i => '<tr class="' + (pode ? 'click' : '') + (i.status === 'Descartado' ? ' inativo' : '') + '" data-ins="' + i.id + '"><td><b>' + esc(i.titulo) + '</b><span class="when">' + esc(i.sugestao || i.descricao).slice(0, 120) + '</span></td><td>' + esc(i.area) + '</td><td>' + i.relatos.length + '</td>' +
+        '<td><span class="pill" ' + (cor[i.status] || '') + '>' + esc(i.status) + '</span>' + (i.status === 'Resolvido' ? '<span class="when">' + (i.clientes_avisados ? 'clientes avisados' : '<span class="ruim">avisar clientes</span>') + '</span>' : '') + '</td>' +
+        '<td>' + esc(i.responsavel || '—') + '<span class="when">' + (i.prazo ? ddl(i.prazo) : 'sem prazo') + '</span></td></tr>').join('') + '</tbody></table></div>'
+      : '<div class="empty">Nenhum insight ainda.</div>';
+    if (pode) $$('[data-ins]').forEach(tr => tr.addEventListener('click', () => formInsight(S.insDados.find(i => i.id === tr.dataset.ins))));
+  }).catch(e => { $('#insLista').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+}
+function formInsight(i, relato){
+  const novo = !i.id;
+  i = Object.assign({ area: '', titulo: '', descricao: '', sugestao: '', relatos: [], status: 'Enviado', responsavel: '', prazo: '', clientes_avisados: false, relatosDados: [] }, i);
+  if (relato && novo) { i.descricao = '“' + relato.relato + '” (' + relato.cliente + ')'; i.relatosDados = [relato]; }
+  const d = $('#dlg'); d.className = 'wide';
+  d.innerHTML = '<div class="dlg-head"><h2 style="margin:0 0 12px">' + (novo ? 'Novo insight' : 'Editar insight') + '</h2><button class="x" aria-label="Fechar">×</button></div><div class="fgrid">' +
+    '<label class="f full">Título (o achado em uma frase)<input type="text" id="iTit" value="' + esc(i.titulo) + '" placeholder="ex.: Clientes não conseguem calibrar o V10 no PC"></label>' +
+    '<label class="f">Área<select id="iArea">' + optsV(lista('voc_area'), i.area, '') + '</select></label>' +
+    '<label class="f">Status<select id="iSt">' + optsV(['Enviado', 'Em análise', 'Resolvido', 'Descartado'], i.status) + '</select></label>' +
+    '<label class="f full">O que ouvimos<textarea id="iDesc" style="min-height:70px">' + esc(i.descricao) + '</textarea></label>' +
+    '<label class="f full">O que sugerimos<textarea id="iSug" style="min-height:60px">' + esc(i.sugestao) + '</textarea></label>' +
+    '<label class="f">Responsável na área<input type="text" id="iResp" value="' + esc(i.responsavel) + '"></label>' +
+    '<label class="f">Prazo de retorno<input type="date" id="iPrazo" value="' + esc(i.prazo) + '"></label>' +
+    '<label class="f chk full"><input type="checkbox" id="iAv"' + (i.clientes_avisados ? ' checked' : '') + '> Resolvido e clientes avisados (fechamos o ciclo)</label>' +
+    '<div class="f full">Relatos ligados: <b>' + i.relatos.length + '</b>' + (i.relatosDados.length ? '<ul class="small" style="margin:4px 0 0;padding-left:18px">' + i.relatosDados.map(v => '<li>' + esc(v.cliente) + ': “' + esc(v.relato) + '”</li>').join('') + '</ul>' : '') + '</div>' +
+    '</div><div class="actions" style="justify-content:flex-end;margin-top:16px"><button class="btn primary" id="iSalvar">Salvar</button></div>';
+  $('.x', d).addEventListener('click', () => d.close());
+  if (!d.open) d.showModal();
+  $('#iSalvar', d).addEventListener('click', () => {
+    const b = $('#iSalvar', d); b.disabled = true;
+    call('insightSave', { insight: { id: i.id || '', titulo: $('#iTit', d).value, area: $('#iArea', d).value, status: $('#iSt', d).value, descricao: $('#iDesc', d).value,
+      sugestao: $('#iSug', d).value, responsavel: $('#iResp', d).value, prazo: $('#iPrazo', d).value, clientes_avisados: $('#iAv', d).checked, relatos: i.relatos } })
+      .then(() => { d.close(); toast('Insight salvo.'); viewVoc({ aba: 'insights' }); }).catch(e => { b.disabled = false; toast(e.message, true); });
+  });
+}
+
+/* ----- Gerar relatório (CSAT + Voz do Cliente + Insights) ----- */
+function vocRelatorio(){
+  const F = S.vocF;
+  $('#vocOut').innerHTML = '<div class="panel" id="vocRelForm" style="margin-bottom:16px"><div class="row" style="align-items:flex-end;flex-wrap:wrap;gap:12px">' +
+    '<label class="f">De<input type="date" id="rgDe" value="' + F.de + '" max="' + S.boot.hoje + '"></label><label class="f">Até<input type="date" id="rgAte" value="' + F.ate + '" max="' + S.boot.hoje + '"></label>' +
+    '<div class="f">Atalhos<div class="chips"><button class="chip" data-rg="mes">Este mês</button><button class="chip" data-rg="ant">Mês passado</button></div></div>' +
+    '<div class="f">O que entra<div class="temas-chk">' + [['csat', 'CSAT'], ['voc', 'Voz do Cliente'], ['insights', 'Insights para áreas']].map(x => '<label><input type="checkbox" value="' + x[0] + '" checked> ' + x[1] + '</label>').join('') + '</div></div>' +
+    '<button class="btn primary" id="rgGerar">Gerar relatório</button><button class="btn" id="rgPdf" disabled>Baixar PDF / imprimir</button></div></div><div id="rgOut"></div>';
+  $$('[data-rg]').forEach(b => b.addEventListener('click', () => { const h = S.boot.hoje, ini = h.slice(0, 8) + '01';
+    if (b.dataset.rg === 'mes') { $('#rgDe').value = ini; $('#rgAte').value = h; } else { const fim = addDias(ini, -1); $('#rgDe').value = fim.slice(0, 8) + '01'; $('#rgAte').value = fim; } }));
+  $('#rgPdf').addEventListener('click', () => { document.body.classList.add('imprimindo'); window.print(); setTimeout(() => document.body.classList.remove('imprimindo'), 500); });
+  $('#rgGerar').addEventListener('click', () => {
+    const secoes = $$('#vocRelForm .temas-chk input:checked').map(x => x.value);
+    if (!secoes.length) return toast('Marque pelo menos uma parte.', true);
+    $('#rgOut').innerHTML = '<div class="loading">Montando o relatório</div>';
+    call('vocReport', { de: $('#rgDe').value, ate: $('#rgAte').value, secoes: secoes }).then(r => { $('#rgOut').innerHTML = relatorioVocHtml(r); $('#rgPdf').disabled = false; })
+      .catch(e => { $('#rgOut').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+  });
+}
+function relatorioVocHtml(r){
+  const P = r.periodo, var_ = (a, b, menor, suf) => (b === null || b === undefined || a === null) ? '' : (() => { const d = a - b; if (!Math.round(d)) return ' (igual ao período anterior)'; return ' (' + (d > 0 ? '+' : '−') + fmtN(Math.abs(d), 0) + suf + ' vs. anterior)'; })();
+  let h = '<div class="rel-doc"><div style="font-size:12px;font-weight:700;letter-spacing:.5px;color:#1C8FA8">RELATÓRIO</div><h1 style="margin:2px 0 4px;font-family:var(--display);font-size:32px">Voz do Cliente · ' + ddl(P.de) + ' a ' + ddl(P.ate) + '</h1>' +
+    '<p style="margin:0;color:#5E5A72;font-size:13px">Gerado em ' + esc(r.gerado.slice(8, 10) + '/' + r.gerado.slice(5, 7) + '/' + r.gerado.slice(0, 4) + ' ' + r.gerado.slice(11)) + (r.periodoAnterior ? ' · comparação com ' + ddl(r.periodoAnterior.de) + ' a ' + ddl(r.periodoAnterior.ate) : '') + '</p>';
+  if (r.csat) {
+    const C = r.csat, A = C.atual;
+    h += '<h2>CSAT</h2><p style="font-size:15px;margin:0 0 8px"><b>' + (A.pct === null ? '—' : fmtN(A.pct, 1) + '%') + '</b> de clientes satisfeitos (nota ' + C.notaPositiva + ' ou 5) em <b>' + A.respostas + '</b> respostas' + var_(A.pct, C.anterior.respostas ? C.anterior.pct : null, false, 'pp') + '. Média ' + fmtN(A.media, 2) + '. CSAT geral: ' + (C.geral.pct === null ? '—' : fmtN(C.geral.pct, 1) + '%') + '.</p>' +
+      '<table><thead><tr><th>Nota</th>' + [1, 2, 3, 4, 5].map(n => '<th style="text-align:right">' + n + '</th>').join('') + '</tr></thead><tbody><tr><td>Respostas</td>' + A.porNota.map(n => '<td style="text-align:right">' + n + '</td>').join('') + '</tr></tbody></table>' +
+      (C.porOperadora.length ? '<h3>Por atendente</h3><table><thead><tr><th>Atendente</th><th style="text-align:right">Respostas</th><th style="text-align:right">CSAT</th></tr></thead><tbody>' + C.porOperadora.map(o => '<tr><td>' + esc(o.nome) + '</td><td style="text-align:right">' + o.respostas + '</td><td style="text-align:right">' + fmtN(o.pct, 0) + '%</td></tr>').join('') + '</tbody></table>' : '') +
+      '<h3>Notas baixas: ' + C.totalBaixas + (C.semMotivo ? ' (' + C.semMotivo + ' ainda sem motivo registrado)' : '') + '</h3>' +
+      (C.motivosTemas.length ? '<p style="margin:0 0 6px;font-size:14px">Motivos mais citados: ' + C.motivosTemas.map(t => '<b>' + esc(t.nome) + '</b> (' + t.n + ')').join(', ') + '.</p>' : '') +
+      C.baixasTodas.filter(b => b.motivo || b.comentario).slice(0, 8).map(b => '<blockquote><b>' + b.nota + '</b> · ' + esc(b.cliente) + ' · ' + esc(b.operadora || 'sem atendente') + ' · ' + dd(b.data) + '<br>' + esc(b.motivo ? b.motivo.relato : b.comentario) + (b.motivo && b.motivo.temas.length ? ' <i style="color:#5E5A72">(' + esc(b.motivo.temas.join(', ')) + ')</i>' : '') + '</blockquote>').join('');
+  }
+  if (r.voc) {
+    const V = r.voc, A = V.anterior;
+    h += '<h2>Voz do Cliente</h2><p style="font-size:15px;margin:0 0 8px"><b>' + V.contatos + '</b> contatos' + var_(V.contatos, A.contatos, false, '') + ', <b>' + pctTxt(V.taxaResposta) + '</b> responderam, <b>' + V.relatos + '</b> relatos, <b>' + pctTxt(V.pctNegativos) + '</b> negativos' + var_(V.pctNegativos, A.relatos ? A.pctNegativos : null, true, 'pp') + '.' +
+      (V.vendas ? ' O contato ativo gerou <b>' + V.vendas + '</b> vendas, somando <b>' + money(V.valorVendas) + '</b>.' : '') + '</p>' +
+      (V.temas.length ? '<h3>Temas</h3><table><thead><tr><th>Tema</th><th style="text-align:right">Relatos</th><th style="text-align:right">Negativos</th><th style="text-align:right">Positivos</th></tr></thead><tbody>' + V.temas.map(t => '<tr><td>' + esc(t.nome) + '</td><td style="text-align:right">' + t.n + '</td><td style="text-align:right">' + t.Negativo + '</td><td style="text-align:right">' + t.Positivo + '</td></tr>').join('') + '</tbody></table>' : '') +
+      (V.produtos.length ? '<h3>Produtos mais citados</h3><table><thead><tr><th>Produto</th><th style="text-align:right">Citações</th><th style="text-align:right">Negativas</th><th>Principal tema</th></tr></thead><tbody>' + V.produtos.map(p => '<tr><td>' + esc(p.nome) + '</td><td style="text-align:right">' + p.n + '</td><td style="text-align:right">' + p.neg + '</td><td>' + esc(p.assunto) + '</td></tr>').join('') + '</tbody></table>' : '') +
+      V.falas.filter(f => f.falas.length).map(f => '<h3>O que ouvimos sobre ' + esc(f.tema) + '</h3>' + f.falas.map(x => '<blockquote>“' + esc(x.relato) + '”<br><span style="font-size:12px;color:#5E5A72">' + esc(x.cliente) + ' · ' + esc(x.plataforma) + ' · ' + esc(x.sentimento) + ' · ' + dd(x.data) + '</span></blockquote>').join('')).join('');
+  }
+  if (r.insights) {
+    h += '<h2>Insights para as áreas</h2>' + (r.insights.length ? r.insights.map(i => '<h3>' + esc(i.titulo) + ' <span style="font-weight:500;font-size:13px;color:#5E5A72">· ' + esc(i.area) + ' · ' + esc(i.status) + (i.responsavel ? ' · ' + esc(i.responsavel) : '') + (i.prazo ? ' · prazo ' + ddl(i.prazo) : '') + '</span></h3>' +
+      (i.descricao ? '<p style="margin:0 0 4px;font-size:14px">' + esc(i.descricao) + '</p>' : '') + (i.sugestao ? '<p style="margin:0 0 4px;font-size:14px"><b>Sugestão:</b> ' + esc(i.sugestao) + '</p>' : '') +
+      i.falas.map(f => '<blockquote>“' + esc(f) + '”</blockquote>').join('') + (i.status === 'Resolvido' ? '<p style="margin:0;font-size:13px">' + (i.clientes_avisados ? 'Clientes avisados: o ciclo foi fechado.' : 'Resolvido; falta avisar os clientes.') + '</p>' : '')).join('') : '<p>Nenhum insight aberto ou resolvido no período.</p>');
+  }
+  return h + '</div>';
+}
+
 /* ===== Tela CSAT: período De/Até, igual à planilha ===== */
 function viewCSAT(){
   const h = S.boot.hoje, per = S.csatPer || { de: h.slice(0, 8) + '01', ate: h };
   $('#main').innerHTML = '<div class="page-head"><div><h1>CSAT</h1><p class="sub">Escolha o período nas datas. Todos os números somam só as respostas desse período.</p></div></div><div id="csatTela"><div class="loading">Calculando</div></div>';
   call('csatResumo', { de: per.de, ate: per.ate, lista: true }).then(r => {
     $('#csatTela').innerHTML = csatHtml(r) + '<section class="panel" style="margin-top:16px" id="csatLista">' + csatListaHtml(r) + '</section>';
-    ligarCSAT(); ligarListaCSAT(r);
+    ligarCSAT(); ligarListaCSAT(r); ligarMotivos(r);
   }).catch(e => { $('#csatTela').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
 }
 function csatListaHtml(C){
@@ -685,11 +994,11 @@ function csatListaHtml(C){
   return '<div class="csat-head" style="margin-bottom:8px"><h2 style="margin:0">Respostas do período</h2><div class="chips">' +
     [[0, 'Todas (' + R.length + ')']].concat([1, 2, 3, 4, 5].map(n => [n, 'Nota ' + n + ' (' + R.filter(x => x.nota === n).length + ')'])).map(x => '<button class="chip" data-cn="' + x[0] + '" aria-pressed="' + (f === x[0]) + '">' + x[1] + '</button>').join('') + '</div></div>' +
     (lista.length ? '<div class="tbl-wrap"><table class="lista"><thead><tr><th>Data</th><th style="text-align:center">Nota</th><th>Cliente</th><th>Atendente</th><th>Comentário</th></tr></thead><tbody>' +
-      lista.map(x => '<tr><td>' + dd(x.data) + (x.hora ? ' ' + esc(x.hora) : '') + '</td><td style="text-align:center"><b style="color:' + (x.nota >= C.notaPositiva ? 'var(--ok)' : 'var(--crit)') + '">' + x.nota + '</b></td><td>' + esc(x.cliente) + '</td><td>' + esc(x.operadora || '—') + '</td><td class="small">' + esc(x.comentario) + '</td></tr>').join('') +
+      lista.map(x => '<tr><td>' + dd(x.data) + (x.hora ? ' ' + esc(x.hora) : '') + '</td><td style="text-align:center"><b style="color:' + (x.nota >= C.notaPositiva ? 'var(--ok)' : 'var(--crit)') + '">' + x.nota + '</b></td><td>' + esc(x.cliente) + '</td><td>' + esc(x.operadora || '—') + '</td><td class="small">' + esc(x.comentario) + (x.nota < C.notaPositiva ? motivoHtml(x) : '') + '</td></tr>').join('') +
       '</tbody></table></div>' : '<div class="empty">Nenhuma resposta' + (f ? ' com nota ' + f : '') + ' neste período.</div>');
 }
 function ligarListaCSAT(C){
-  $$('[data-cn]').forEach(b => b.addEventListener('click', () => { S.csatNota = Number(b.dataset.cn); $('#csatLista').innerHTML = csatListaHtml(C); ligarListaCSAT(C); }));
+  $$('[data-cn]').forEach(b => b.addEventListener('click', () => { S.csatNota = Number(b.dataset.cn); $('#csatLista').innerHTML = csatListaHtml(C); ligarListaCSAT(C); ligarMotivos(C); }));
 }
 function csatCorpo(C){
   const A = C.atual, P = C.anterior, G = C.geral;
@@ -711,10 +1020,19 @@ function csatCorpo(C){
       return '<tr><td>' + esc(o.nome) + '</td><td style="text-align:right">' + o.respostas + '</td><td style="text-align:right"><b>' + fmtN(o.pct, 0) + '</b>' +
         (v !== null && Math.round(v) ? '<span class="when ' + (v > 0 ? 'bom' : 'ruim') + '">' + (v > 0 ? '+' : '−') + fmtN(Math.abs(v), 0) + 'pp</span>' : '') + '</td></tr>'; }).join('') +
     '</tbody></table></div></div>' +
-    '<div><h3 style="margin:0 0 6px">Notas baixas do período</h3>' + (C.baixas.length ? C.baixas.map(b =>
+    '<div><h3 style="margin:0 0 6px">Notas baixas do período' + (C.semMotivo ? ' <span class="pill neg">' + C.semMotivo + ' sem motivo</span>' : '') + '</h3>' + (C.baixas.length ? C.baixas.map(b =>
       '<div class="baixa"><span class="nt">' + b.nota + '</span><b>' + esc(b.cliente || 'cliente') + '</b> <span class="muted">· ' + esc(b.operadora || 'sem atendente') + ' · ' + dd(b.data) + (b.hora ? ' ' + esc(b.hora) : '') + '</span>' +
-      (b.comentario ? '<q>' + esc(b.comentario) + '</q>' : '') + '</div>').join('') : '<div class="empty">Nenhuma nota baixa no período.</div>') + '</div></div>';
+      (b.comentario ? '<q>' + esc(b.comentario) + '</q>' : '') + motivoHtml(b) + '</div>').join('') : '<div class="empty">Nenhuma nota baixa no período.</div>') + '</div></div>';
   return h;
+}
+/** Motivo da nota baixa (vem da Voz do Cliente) ou o botão para registrar. */
+function motivoHtml(b){
+  if (b.motivo) return '<div class="small" style="margin-top:4px"><b>Motivo:</b> ' + esc(b.motivo.relato) + (b.motivo.temas.length ? ' <span class="pill tema">' + esc(b.motivo.temas.join(', ')) + '</span>' : '') + '</div>';
+  return S.boot.usuario.perfil === 'completo' ? '<div style="margin-top:4px"><button class="lnk small" data-motivo="' + esc(b.ref) + '">+ Registrar motivo</button></div>' : '';
+}
+function ligarMotivos(C){
+  const todos = (C.baixas || []).concat(C.respostas || []);
+  $$('[data-motivo]').forEach(x => x.addEventListener('click', () => { const b = todos.find(t => t.ref === x.dataset.motivo); if (b) formRelato({ csat: b }, () => { S.csatPer = S.csatPer || C.periodo; viewCSAT(); }); }));
 }
 function recarregarCSAT(){
   const de = $('#csDe').value, ate = $('#csAte').value;
@@ -722,7 +1040,7 @@ function recarregarCSAT(){
   $('#csatCorpo').style.opacity = '.5';
   const tela = !!$('#csatLista');
   call('csatResumo', { de: de, ate: ate, lista: tela }).then(r => { S.csatPer = { de: de, ate: ate }; $('#csatCorpo').innerHTML = csatCorpo(r); $('#csatCorpo').style.opacity = '';
-    if (tela) { $('#csatLista').innerHTML = csatListaHtml(r); ligarListaCSAT(r); } })
+    if (tela) { $('#csatLista').innerHTML = csatListaHtml(r); ligarListaCSAT(r); } ligarMotivos(r); })
     .catch(e => { $('#csatCorpo').style.opacity = ''; toast(e.message, true); });
 }
 function ligarCSAT(depois){
@@ -2103,7 +2421,7 @@ function iniciar(){
       mk('btnSenha', 'Trocar minha senha', trocarMinhaSenha); mk('btnSair', 'Sair', sair);
     }
     const perfil = S.boot.usuario.perfil || 'visualizar';
-    const visiveis = { completo: ['painel','analises','lancar','equipe','cancel','csat','relatorio'], cancelamentos: ['cancel'], visualizar: ['painel','analises','csat','relatorio'] }[perfil] || ['painel','analises','csat','relatorio'];
+    const visiveis = { completo: ['painel','analises','lancar','equipe','cancel','csat','voc','relatorio'], cancelamentos: ['cancel'], visualizar: ['painel','analises','csat','voc','relatorio'] }[perfil] || ['painel','analises','csat','voc','relatorio'];
     if (S.boot.usuario.admin) visiveis.push('config');
     $$('.nav').forEach(b => { b.hidden = visiveis.indexOf(b.dataset.view) < 0; });
     if (perfil !== 'completo' && !S.boot.usuario.admin) $('#sheetLink').hidden = true;
